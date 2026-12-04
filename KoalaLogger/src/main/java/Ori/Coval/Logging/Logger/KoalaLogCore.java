@@ -100,11 +100,15 @@ public class KoalaLogCore implements Closeable {
         synchronized (KoalaLogCore.class) {
             // close any existing log
             if (fos != null) {
+                flush();
                 try {
-                    fos.flush();
                     fos.close();
                 } catch (IOException ignored) {}
                 fos = null;
+            }
+
+            synchronized (writeLock) {
+                batchBuffer.reset();
             }
 
             // reset state

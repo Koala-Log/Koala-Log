@@ -79,15 +79,15 @@ public class KoalaLog {
         QUEUE.offer(POISON_PILL);
 
         long start = System.currentTimeMillis();
-        long timeoutMs = 2000;
+        long timeoutMs = 500;
+        boolean interrupted = false;
 
         // wait for worker to FINISH
         while (workerThread != null && workerThread.isAlive()) {
             try {
                 workerThread.join(50);
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                break;
+                interrupted = true;
             }
 
             if (System.currentTimeMillis() - start > timeoutMs) {
@@ -106,6 +106,10 @@ public class KoalaLog {
         SingleCoreKoalaLog.close();
 
         workerThread = null;
+
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     // ---------------------------------------------------------------
